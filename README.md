@@ -8,7 +8,7 @@
 
 ## 发布到 GitHub Pages
 
-1. 在 GitHub 新建一个公开仓库，例如 `ordinal-gacha`，将 `index.html` 上传到 `main` 分支的根目录。只需要这个文件。
+1. 将 `index.html` 和 `cards.js` 一起上传到 GitHub 仓库的 `main` 分支根目录，两者必须放在同一目录。
 2. 打开仓库的 **Settings → Pages**，在 **Build and deployment → Source** 选择 **Deploy from a branch**。
 3. 分支选 `main`，目录选 `/(root)`，点击 **Save**。部署完成后，从同一设置页点击 **Visit site**。
 
@@ -16,7 +16,9 @@
 
 ## 扩充卡池
 
-等级只决定外观与揭晓效果，不影响抽取权重。修改 `序数卡池初稿.txt` 后，在本目录运行 `node build-cards.cjs`，将卡池重新嵌入单文件网页；用 `node build-cards.cjs --check` 检查两者是否同步。已发布的条目不要随意改其「序数」字段，它用于生成存档 ID（旧试玩版十张卡的 ID 已保留）。
+网页直接加载 `cards.js`。修改卡片时只需编辑这个文件并刷新，不用构建。每张卡的 `symbol` 是显示名称，`tier` 是等级，`def` 是描述，`details` 是记号、别称和来源等字段。已有卡片的 `id` 不要修改，以免旧存档无法识别。等级只决定外观与揭晓效果，不影响抽取权重。
+
+TXT 是历史原稿，不会随网页更新。只有明确需要从历史原稿覆盖卡池时，才运行 `node build-cards.cjs --from-txt`。
 
 DNAO 的完整 BMS 矩阵来自 Googology Wiki《序数表》DNAO 小节，卡片内保留出处。
 
