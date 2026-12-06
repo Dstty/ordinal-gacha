@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10101b">
+<title>序数观测站 · 每日抽卡</title>
+<style>
+:root{color-scheme:dark;--bg:#10101b;--panel:#191827;--line:#3a344b;--text:#f6f0ff;--muted:#bab2cd;--lilac:#d7c4ff;--active:#dbff9d;--serif:Cambria,"Times New Roman",serif}
+*,*::before,*::after{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif} button,a{-webkit-tap-highlight-color:transparent} button{font:inherit} a{color:inherit;text-underline-offset:.3em} button:focus-visible,a:focus-visible{outline:2px solid var(--active);outline-offset:4px} [hidden]{display:none!important} sup,sub{font-size:.52em;line-height:0}
+.shell{width:min(1100px,calc(100% - 48px));margin:auto}.top{border-bottom:1px solid var(--line)}.top .shell{height:70px;display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:.12em}.brand-icon{display:grid;place-items:center;width:33px;height:33px;color:var(--lilac);border:1px solid #7866a1;border-radius:9px;font:24px var(--serif)}.top a{font-size:13px;color:var(--muted)}
+.hero{margin-top:32px;min-height:430px;position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;align-items:center;overflow:hidden;border:1px solid #49405f;border-radius:22px;background:radial-gradient(ellipse at 77% 50%,#393057 0%,#201b35 37%,transparent 68%),#1a1829}.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#b5a2d14f 1px,transparent 1.5px) 2px 7px/25px 25px;mask-image:linear-gradient(90deg,transparent 22%,black)}.hero-copy{padding:44px 0 44px clamp(28px,5vw,64px);z-index:1}.mono{font:650 11px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--lilac)}.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid #56496d;border-radius:100px;padding:6px 11px;color:var(--lilac);font-size:12px}.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--active);box-shadow:0 0 12px #dbff9d80}.badge.done::before{background:var(--lilac);box-shadow:none}.badge.error::before{background:#ffc9b1;box-shadow:none}
+.hero h1{font-size:clamp(36px,5.2vw,65px);line-height:1.12;letter-spacing:-.05em;margin:18px 0 15px}.intro{margin:0;color:#d4cce6;max-width:30em}.action{margin:25px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.primary{border:1px solid transparent;border-radius:10px;background:var(--active);color:#1d2613;padding:10px 20px;font-weight:800;cursor:pointer;transition:background .15s}.primary:hover{background:#eaffc4}.primary:disabled{background:#332b48;border-color:#5e5177;color:#ded2f9;cursor:default}.status{font-size:13px;color:#ddd3ef;margin:12px 0 0;min-height:1.65em}.status.error{color:#ffc9b1}
+.stage{min-width:0;min-height:385px;display:grid;place-items:center;position:relative}.orbits{position:absolute;width:min(104%,510px);height:auto;pointer-events:none}.specimen{--card-ink:#e3d0ff;width:174px;aspect-ratio: 2/3;display:flex;flex-direction:column;justify-content:space-between;position:relative;padding:14px;color:var(--card-ink);background:radial-gradient(ellipse at 50% 46%,#44325f,#201a34 72%);border:1px solid #ae94d8;border-radius:13px;box-shadow:0 20px 55px #0c081caa,inset 0 0 25px #aa88e31c;transform:rotate(8deg)}.specimen::before{content:"";position:absolute;inset:7px;border:1px solid #b599e44d;border-radius:8px;pointer-events:none}.specimen.revealed{transform:none}.specimen.flip{animation:flip .38s ease-out}@keyframes flip{from{transform:rotate(8deg) rotateY(80deg) scale(.93)}to{transform:none}}.spec-top{display:flex;justify-content:space-between}.spec-symbol{align-self:center;font:61px/1 var(--serif);text-shadow:0 0 22px #bf98ff85}.spec-label{text-align:center;font-size:12px;min-height:20px}.stage-note{position:absolute;bottom:19px;color:#d9caed}
+.collection{padding:41px 0 32px}.collection-head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:18px}.collection h2{font-size:32px;line-height:1.2;margin:7px 0}.collection p{margin:0;color:var(--muted)}.meter{width:154px;flex:none;text-align:right}.meter strong{color:var(--active);font:700 24px/1.2 ui-monospace,Consolas,monospace}.meter span{color:var(--muted)}progress{display:block;width:100%;height:6px;border:none;border-radius:8px;overflow:hidden;margin-top:8px;background:#30283f;accent-color:var(--active)}progress::-webkit-progress-bar{background:#30283f}progress::-webkit-progress-value{background:var(--active)}progress::-moz-progress-bar{background:var(--active)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:0}.tile{display:flex;flex-direction:column;align-items:stretch;text-align:left;justify-content:space-between;gap:6px;width:100%;min-height:139px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;color:var(--muted)}button.tile{color:var(--text);cursor:pointer;border-color:#665283;background:radial-gradient(ellipse at 50% 50%,#36274e,#211b34);transition:transform .16s,border-color .16s}button.tile:hover{transform:translateY(-2px);border-color:var(--lilac)}.tile-top{display:flex;align-items:center;justify-content:space-between;gap:5px}.tile-top span:last-child{font-size:11px;color:var(--muted)}.tile-symbol{align-self:center;font:34px/1.15 var(--serif);color:var(--lilac)}.unknown{color:#a79bbd;font-size:27px}.tile-name{font-size:12px;overflow-wrap:anywhere}.foot{padding:20px 0 32px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+ dialog{width:min(530px,calc(100% - 28px));max-height:calc(100% - 28px);padding:24px 26px;border:1px solid #8b73b2;border-radius:18px;background:#201a31;color:var(--text);box-shadow:0 20px 70px #090613aa}dialog::backdrop{background:#0b0915c9}dialog header{display:flex;justify-content:space-between;align-items:center;gap:12px}.close{border:1px solid #665580;border-radius:8px;background:#302643;color:var(--text);padding:4px 11px;cursor:pointer}.detail-symbol{color:var(--lilac);font:56px/1.2 var(--serif);margin:12px 0 0}.detail h2{margin:3px 0 0;font-size:24px}.detail-meta{color:var(--muted);margin:5px 0 17px;font-size:13px}.detail h3{font-size:14px;margin:16px 0 4px;color:var(--lilac)}.detail p,.detail ul{margin-top:4px}.detail ul{padding-left:1.35em}.detail li+li{margin-top:6px}.example{padding:10px 13px;border-left:2px solid var(--lilac);background:#302442;border-radius:0 8px 8px 0}
+@media(max-width:710px){.shell{width:calc(100% - 28px)}.hero{grid-template-columns:1fr;margin-top:18px;background:radial-gradient(ellipse at 60% 69%,#40345f 0%,#201b35 42%,transparent 74%),#1a1829}.hero-copy{padding:27px 24px 0}.stage{min-height:292px}.orbits{width:min(100%,360px)}.specimen{width:133px}.spec-symbol{font-size:45px}.stage-note{bottom:9px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.collection{padding-top:30px}}@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-head{align-items:start}.meter{width:85px}.tile{min-height:115px}.top .shell{height:57px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.result{margin:32px 0 0;min-height:70vh;display:grid;align-content:center;justify-items:center;text-align:center;padding:clamp(24px,5vw,60px);border:1px solid #675481;border-radius:22px;background:radial-gradient(ellipse at 50% 21%,#44335e,transparent 64%),#20192e}.result.enter{animation:result-in .45s ease-out both}@keyframes result-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}.result h2{font-size:clamp(24px,4.5vw,46px);line-height:1.15;margin:14px 0 8px}.result h2 .math{display:block;color:var(--active);font:clamp(70px,15vw,144px)/1.1 var(--serif);margin:10px 0 12px;text-shadow:0 0 40px #dbff9d48}.result p{margin:6px 0;color:#ddd3ef;max-width:42em}.result #result-definition{font-size:clamp(16px,2.5vw,21px)}.result .action{justify-content:center;margin-top:20px}.result textarea{display:block;width:min(100%,600px);margin-top:12px;padding:8px;background:var(--bg);color:var(--text);border:1px solid #675481;border-radius:6px;resize:vertical}.home-foot{margin-top:28px}.top nav a[aria-current="page"]{color:var(--lilac)}@media(max-width:710px){.result{margin-top:18px}}@media(prefers-reduced-motion:reduce){.result.enter{animation:none}}
+[data-tier="white"]{--tier:#f2f5ff;--halo:#c7d6ff55}[data-tier="purple"]{--tier:#d8a9ff;--halo:#aa56ff77}[data-tier="gold"]{--tier:#ffdb83;--halo:#ffae427d}
+.result[data-tier]{border-color:var(--tier);background:radial-gradient(ellipse at 50% 22%,var(--halo),transparent 58%),#20192e}.result[data-tier] h2 .math,.tier-label,.detail[data-tier] .detail-symbol,.tile[data-tier] .tile-symbol{color:var(--tier)}.result[data-tier] h2 .math{text-shadow:0 0 36px var(--halo)}button.tile[data-tier]{border-color:var(--halo)}.tier-label{letter-spacing:.14em;font-weight:750}.detail-description{white-space:pre-line}.result .detail-description{text-align:left}
+.reveal{position:absolute;inset:0;z-index:4;display:grid;place-items:center;overflow:hidden;perspective:900px;background:radial-gradient(ellipse at center,#262138,#10101b 76%)}.reveal::before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg,transparent,var(--halo),transparent 23%,transparent 50%,var(--halo),transparent 73%);animation:nebula 1.45s ease-out both}.reveal-ring{position:absolute;width:clamp(210px,55vw,380px);aspect-ratio:1;border-radius:50%;border:1px solid var(--tier);box-shadow:0 0 44px var(--halo),inset 0 0 36px var(--halo);animation:pulse 1.45s ease-out both}.reveal-ring:nth-child(2){animation-name:pulse-wide;border-style:dashed}.reveal-card{width:clamp(128px,26vw,184px);aspect-ratio:2/3;position:relative;transform-style:preserve-3d;animation:turn-card 1.45s cubic-bezier(.27,.58,.36,1) both}.reveal-face{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;padding:10px;text-align:center;backface-visibility:hidden;border:1px solid var(--tier);border-radius:14px;background:radial-gradient(ellipse,var(--halo),transparent 74%),#211931;box-shadow:0 0 35px var(--halo),inset 0 0 18px var(--halo);color:var(--tier)}.reveal-face::after{content:"";position:absolute;inset:7px;border:1px solid var(--halo);border-radius:9px;pointer-events:none}.reveal-front{transform:rotateY(180deg)}.reveal-glyph{font:clamp(36px,8vw,65px)/1.2 var(--serif)}.reveal-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,var(--tier),transparent 66%);animation:reveal-light 1.45s ease-out both}.reveal[data-tier="gold"] .reveal-ring{border-width:2px}.reveal[data-tier="gold"] .reveal-face{box-shadow:0 0 65px var(--halo),inset 0 0 28px var(--halo)}
+@keyframes nebula{0%{opacity:0;transform:rotate(-35deg) scale(.65)}55%{opacity:.36}100%{opacity:.7;transform:rotate(55deg) scale(1.18)}}@keyframes pulse{0%{opacity:0;transform:scale(.35)}55%{opacity:.45;transform:scale(.87)}72%{opacity:.85}100%{opacity:.18;transform:scale(1.12)}}@keyframes pulse-wide{0%,50%{opacity:0;transform:scale(.8) rotate(0)}73%{opacity:.45}100%{opacity:.1;transform:scale(1.46) rotate(50deg)}}@keyframes turn-card{0%{transform:translateY(42px) rotateZ(-13deg) scale(.65);opacity:0}32%{transform:translateY(-9px) rotateZ(6deg) rotateY(0);opacity:1}52%{transform:translateY(-14px) rotateZ(-4deg) rotateY(76deg)}72%{transform:rotateY(180deg) scale(1.1)}100%{transform:rotateY(180deg)}}@keyframes reveal-light{0%,53%,100%{opacity:0}64%{opacity:.28}80%{opacity:.06}}
+.result-reading{width:100%;margin:22px 0 2px;padding:clamp(14px,3vw,30px);border-top:1px solid var(--halo);text-align:left;font-size:clamp(16px,2vw,19px);line-height:1.85;overflow-wrap:anywhere}.result-reading h3{font-size:1em;margin:0 0 8px;color:var(--tier)}.result .result-reading p{max-width:none;margin:0 0 12px}.result .result-reading p:last-child{margin-bottom:0}dialog.detail{width:min(960px,calc(100% - 28px));padding:clamp(20px,4vw,42px);font-size:clamp(16px,2vw,18px);line-height:1.85;overflow-wrap:anywhere}.detail #detail-title{font-size:clamp(36px,8vw,60px)}.collection-back{display:inline-block;margin-bottom:18px;text-decoration:none}#collection .tile.ordinal-only{display:grid;place-content:center;place-items:center;text-align:center}#collection .ordinal-only .tile-symbol{font-size:clamp(38px,5vw,58px);line-height:1.15}#collection .ordinal-only .unknown{font-size:clamp(28px,3.2vw,40px)}
+[data-tier="blue"]{--tier:#91caff;--halo:#438dff70}[data-tier="dream"]{--tier:#ffe1ff;--halo:#eb84fd75}[data-tier="joke"]{--tier:#80ffeb;--halo:#1edbcf65}.result[data-tier="dream"] h2 .math,.tile[data-tier="dream"] .tile-symbol,.detail[data-tier="dream"] .detail-symbol,.reveal[data-tier="dream"] .reveal-glyph{background:linear-gradient(105deg,#ffc9f4,#bba9ff,#a2ecff,#ffe4a6);background-clip:text;color:transparent}.notation{width:100%;margin:20px 0 0;text-align:left}.notation>div{display:grid;grid-template-columns:minmax(115px,24%) minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}.notation dt{color:var(--tier);font-weight:700;font-size:.85em}.notation dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap;font:400 .92em/1.65 ui-monospace,Consolas,monospace}#result-definition{white-space:pre-line}.result h2 .math,.detail-symbol{overflow-wrap:anywhere}.tile.ordinal-only .tile-symbol{max-width:100%;overflow-wrap:anywhere}.result h2{max-width:100%}.result .math,.reveal-glyph{min-width:0;max-width:100%;overflow-wrap:anywhere}@media(max-width:500px){.notation>div{grid-template-columns:1fr;gap:3px}}
+#collection .tile.ordinal-only{container-type:inline-size;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center}#collection .ordinal-only .tile-symbol:not(.unknown){font-size:min(58px,var(--fit,85cqw));white-space:nowrap;overflow-wrap:normal}.notation .math-inline{white-space:normal}.math-inline sub,.math-inline sup,.math-symbol sub,.math-symbol sup{color:inherit}.math-symbol{white-space:nowrap}#result-title .math{font-size:min(clamp(64px,14vw,144px),var(--fit,100cqw))}.result{container-type:inline-size}.debug-panel{margin:22px 0 0;padding:14px 16px;background:#242037;border:1px solid #6d5a92;border-radius:12px}.debug-panel .action{margin:8px 0 0}.debug-panel select{max-width:100%;min-width:0;background:#191527;color:var(--text);border:1px solid #665580;border-radius:8px;padding:7px;font:inherit}.debug-panel button:disabled{opacity:.56;cursor:wait}
+.result[data-tier="dream"],button.tile[data-tier="dream"],.detail[data-tier="dream"]{border:1px solid transparent;background:radial-gradient(ellipse at 16% 10%,#8039a482,transparent 62%) padding-box,radial-gradient(ellipse at 87% 18%,#176b9d9c,transparent 62%) padding-box,radial-gradient(ellipse at 75% 100%,#b84f916f,transparent 58%) padding-box,linear-gradient(145deg,#261643,#101a37 70%,#291838) padding-box,linear-gradient(115deg,#ff9fda,#ae9bff,#72edff,#b4ffda,#ffe4a3,#ff9fda) border-box;box-shadow:0 0 30px #9488ff43,inset 0 0 28px #e29bff20}.result[data-tier="dream"] h2 .math,.tile[data-tier="dream"] .tile-symbol,.detail[data-tier="dream"] .detail-symbol,.reveal[data-tier="dream"] .reveal-glyph{background-image:linear-gradient(105deg,#ff8cdc,#c3a3ff 25%,#7ff4ff 51%,#a9ffd0 71%,#ffe69b 91%,#ff8cdc);background-size:180% 100%;filter:drop-shadow(0 0 14px #bfa7ff90);animation:prism-flow 5s ease-in-out infinite alternate;text-shadow:none}.reveal[data-tier="dream"]{--halo:#d15aff94;background:radial-gradient(ellipse at 30% 65%,#a83f925e,transparent 60%),radial-gradient(ellipse at 75% 30%,#2687bc7d,transparent 55%),#160e2a}.reveal[data-tier="dream"]::before{background:conic-gradient(transparent,#f580ca,transparent 23%,#8d8aff,transparent 48%,#72e8ff,transparent 70%,#ffdd93,transparent)}.reveal[data-tier="dream"] .reveal-ring{border-color:#c6f7ff;box-shadow:0 0 54px #ad7eff,inset 0 0 34px #79f5ff90}@keyframes prism-flow{from{background-position:0% 50%}to{background-position:100% 50%}}
+#reveal-card{container-type:inline-size}.reveal-glyph{font-size:min(clamp(36px,8vw,65px),var(--fit,90cqw));white-space:nowrap}dialog.detail{container-type:inline-size}.detail #detail-title{font-size:min(clamp(36px,8vw,60px),var(--fit,100cqw))}.debug-panel{position:sticky;bottom:10px;z-index:5;box-shadow:0 5px 24px #080610a8}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell"><div class="brand"><span class="brand-icon" aria-hidden="true">ω</span>序数观测站</div><nav aria-label="页面导航"><a id="nav-home" href="#draw-page" aria-current="page">抽卡</a> · <a id="nav-collection" href="#collection">序数图鉴 →</a></nav></div></header>
+<main class="shell">
+<div id="draw-page">
+<section class="hero" id="draw-scene" aria-labelledby="page-title">
+<div class="hero-copy">
+<span class="badge" id="day-badge">每日观测</span>
+<h1 id="page-title" tabindex="-1">抽一张序数卡</h1>
+<p class="intro">从 0 出发，探索序数和它们的记号。每天从 <span id="pool-size">10</span> 张卡里随机抽一张。翻进图鉴，看看一种顺序可以有多长。</p>
+<div class="action"><button type="button" class="primary" id="draw" disabled>抽取今日卡片</button></div>
+<p class="status" id="status" role="status">正在读取本地存档…</p>
+
+<noscript><p>请启用 JavaScript 以抽卡和读取存档。</p></noscript>
+</div>
+<div class="stage" aria-hidden="true">
+<svg class="orbits" viewBox="0 0 500 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g stroke="#a48bc9" stroke-opacity=".48"><circle cx="250" cy="190" r="143" stroke-dasharray="2 7"/><circle cx="250" cy="190" r="119"/><ellipse cx="250" cy="190" rx="208" ry="89" transform="rotate(-22 250 190)"/><ellipse cx="250" cy="190" rx="207" ry="91" transform="rotate(24 250 190)" stroke-opacity=".27"/><path d="M250 28v324M65 190h370" stroke-dasharray="3 8" stroke-opacity=".3"/></g>
+<g fill="#dbff9d"><circle cx="106" cy="105" r="3.5"/><circle cx="401" cy="137" r="2.5"/><circle cx="378" cy="281" r="3"/></g><g stroke="#d7c4ff"><path d="M89 249v16m-8-8h16M413 70v18m-9-9h18M346 321v10m-5-5h10"/></g>
+</svg>
+<div class="specimen" id="specimen"><div class="spec-top mono"><span>ORD</span><span id="spec-index">✦</span></div><div class="spec-symbol" id="spec-symbol">✧</div><div class="spec-label" id="spec-label">未翻开的卡</div></div>
+<span class="stage-note mono">Ordinal Collection</span>
+</div>
+<div class="reveal" id="reveal" aria-hidden="true" hidden>
+<div class="reveal-ring"></div><div class="reveal-ring"></div>
+<div class="reveal-card" id="reveal-card"><div class="reveal-face"><span class="mono">ORD / 观测中</span><span class="reveal-glyph">✧</span></div><div class="reveal-face reveal-front"><span class="tier-label" id="reveal-tier"></span><span class="reveal-glyph" id="reveal-symbol"></span></div></div>
+<div class="reveal-light"></div>
+</div>
+</section>
+<section class="result" id="result" aria-labelledby="result-title" hidden>
+<div class="mono" id="result-date"></div>
+<h2 tabindex="-1" id="result-title"></h2>
+<div class="mono" id="result-kind"></div>
+<div class="result-reading" aria-labelledby="result-reading-title">
+<h3 id="result-reading-title">序数介绍</h3>
+<p id="result-definition"></p>
+<dl class="notation" id="result-notation" hidden></dl>
+</div>
+<div class="action"><button type="button" class="primary" id="share">分享 · 复制文字</button><button type="button" class="close" id="today-detail">查看完整卡片</button><a href="#collection">前往图鉴 →</a></div>
+<p id="share-status" role="status" hidden></p>
+<textarea id="share-text" aria-label="可复制的分享文字" rows="3" readonly hidden></textarea>
+</section>
+<section class="debug-panel" id="test-controls" aria-label="调试模式" hidden>
+<span class="mono">调试模式 · 不写入正式存档</span>
+<div class="action"><button type="button" class="primary" id="debug-random">随机抽一张</button>
+<select id="debug-card" aria-label="选择指定序数"></select>
+<button type="button" class="close" id="debug-fixed">抽指定卡</button>
+<button type="button" class="close" id="test-reset">重置测试进度</button>
+<button type="button" class="close" id="test-exit">退出调试</button>
+</div>
+</section>
+</div>
+<section id="collection" class="collection" aria-labelledby="collection-title" hidden>
+<a class="close collection-back" id="collection-back" href="#draw-page">← 返回抽卡</a>
+<div class="collection-head"><div><div class="mono">02 / Collection</div><h2 id="collection-title" tabindex="-1">序数图鉴</h2><p>按序数大小排列，特殊卡 Ord 放在末尾。点开已收集的卡，查看描述和记号。</p></div><div class="meter"><strong id="count">00</strong><span> / <span id="pool-total">10</span></span><progress id="progress" value="0" max="10" aria-label="收集进度"></progress></div></div>
+<label id="debug-preview-controls" hidden style="display:flex;align-items:center;gap:8px;margin:0 0 16px;color:var(--lilac)"><input type="checkbox" id="debug-preview" style="accent-color:var(--active)"> 显示全部卡牌（仅调试预览）</label>
+<ol class="grid" id="cards"></ol>
+</section>
+<footer class="foot"><span>✦ 每张卡等概率，可重复抽到 · 本地午夜刷新</span><span>存档只在当前浏览器，不会上传或同步。</span></footer>
+</main>
+<dialog class="detail" id="detail" aria-labelledby="detail-title">
+<header><span class="mono" id="detail-index"></span><form method="dialog"><button type="submit" class="close" autofocus>关闭</button></form></header>
+<h2 class="detail-symbol" id="detail-title"></h2><p class="detail-meta" id="detail-meta"></p>
+<p id="detail-definition" class="detail-description"></p><dl class="notation" id="detail-notation" hidden></dl>
+</dialog>
+<script>
+'use strict';
+const tiers = {white:'白色', blue:'蓝色', gold:'金色', dream:'梦幻彩色', joke:'荧光青 · 玩梗'};
+// BEGIN GENERATED CARDS
+const cards = [
+{"id":"zero","symbol":"0","tier":"dream","def":"0 是一切的起点。它是最小的序数，既不是后继序数，也不是非零极限序数。按冯·诺依曼定义，0 就是空集；在这里，它不仅表示「没有东西」，还表示「空的顺序」。很多记号用 0 或空表达式表示它。","details":[["康托范式","0（空和）"],["BOCN","0"],["BMS","空矩阵"]]},
+{"id":"one","symbol":"1","tier":"gold","def":"1 是 0 的后继，也是最小的非零序数和最小的后继序数。它表示只有一个位置的良序。在序数运算里，α·1 = 1·α = α，但 α+1 永远会在 α 的末尾多添一个位置。","details":[["康托范式","1"],["BOCN","ψ(0)"],["BMS","(0)"]]},
+{"id":"card:2","symbol":"2","tier":"white","def":"2 是 1 的后继，是第二个后继序数。","details":[["康托范式","2"],["BOCN","ψ(0)+ψ(0)"],["BMS","(0)(0)"]]},
+{"id":"card:3","symbol":"3","tier":"white","def":"3 是 2 的后继，是第三个后继序数","details":[["康托范式","3"],["BOCN","ψ(0)+ψ(0)+ψ(0)"],["BMS","(0)(0)(0)"]]},
+{"id":"card:42","symbol":"42","tier":"joke","def":"关于生命、宇宙及一切的答案。","details":[["康托范式","42"],["BOCN","ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)+ψ(0)"],["BMS","(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)(0)"]]},
+{"id":"omega","symbol":"ω","tier":"gold","def":"ω={0,1,2,3,…}，是全体自然数从小到大排列的序型。它没有直接前驱，是最小的非零极限序数，也是最小的超限序数。每个自然数都在它下方，但没有任何一个自然数紧挨在它前面。","details":[["别称","FTO（First Transfinite Ordinal）"],["康托范式","ω"],["BOCN","ψ(1) = ψ(ψ(0))"],["BMS","(0)(1)"],["极限在此的记号","自然数记号、P 记号、-4-Y"],["证明论序数","Q"]]},
+{"id":"omega-one","symbol":"ω+1","tier":"white","def":"ω+1 是 ω 的后继。把一个新元素接在所有自然数之后，就得到它。这个新元素是最大元素 ω；原来的 ω 没有最大元素。\n葛立恒函数的FGH增长率为ω+1","details":[["康托范式","ω+1"],["BOCN","ψ(ψ(0))+ψ(0)"],["BMS","(0)(1)(0)"]]},
+{"id":"omega-times-two","symbol":"ω·2","tier":"white","def":"ω·2=ω+ω，是第二个非零极限序数：先排完一段 ω，再排下一段 ω。第二段的第一项出现在所有第一段元素之后。","details":[["康托范式","ω·2"],["BOCN","ψ(ψ(0))+ψ(ψ(0))"],["BMS","(0)(1)(0)(1)"]]},
+{"id":"card:ω·2+1","symbol":"ω·2+1","tier":"white","def":"ω·2+1是 ω*2的后继","details":[["康托范式","ω·2+1"],["BOCN","ψ(ψ(0))+ψ(ψ(0))+ψ(0)"],["BMS","(0)(1)(0)(1)(0)"]]},
+{"id":"card:ω·3","symbol":"ω·3","tier":"white","def":"ω·3 按顺序拼起三段 ω。虽然每一段都可数，而且整个顺序仍可数，但这种排序有两个无穷区块的交界点。","details":[["康托范式","ω·3"],["BOCN","ψ(ψ(0))+ψ(ψ(0))+ψ(ψ(0))"],["BMS","(0)(1)(0)(1)(0)(1)"]]},
+{"id":"omega-squared","symbol":"ω²","tier":"blue","def":"ω² 是把可数无穷串 ω 依次拼接所得的序数。自然数对 (a,b) 先比较 a、相同再比较 b，序型就是 ω².ω² 也是所有 ω·n 的最小上界。","details":[["康托范式","ω²"],["BOCN","ψ(ψ(0)+ψ(0))"],["BMS","(0)(1)(1)"],["极限在此的记号","-3-Y"]]},
+{"id":"card:ω²+ω","symbol":"ω²+ω","tier":"white","def":"先排完 ω 行，每行都是一段 ω，再添一整行。它比 ω² 大.","details":[["康托范式","ω²+ω"],["BOCN","ψ(ψ(0)+ψ(0))+ψ(ψ(0))"],["BMS","(0)(1)(1)(0)(1)"]]},
+{"id":"card:ω³","symbol":"ω³","tier":"white","def":"ω³ 是 ω²·ω。自然数三元组在字典序上的序型为ω^3.","details":[["康托范式","ω³"],["BOCN","ψ(ψ(0)+ψ(0)+ψ(0))"],["BMS","(0)(1)(1)(1)"]]},
+{"id":"omega-power","symbol":"ω^ω","tier":"gold","def":"这是所有有限次幂 ωⁿ 的最小上界。换个角度，它允许任意大的有限维度，但不等于某一个固定有限维度。任意两个严格小于它的序数相乘，乘积也严格小于它，ω^ω是继ω之后第一个满足这个条件的序数。","details":[["别称","LAO(Linear Array Ordinal)"],["康托范式","ω^ω"],["BOCN","ψ(ω) = ψ(ψ(1))"],["BMS","(0)(1)(2)"],["证明论序数","RCA₀、WKL₀、IΣ₁"]]},
+{"id":"card:ω^ω+1","symbol":"ω^ω+1","tier":"white","def":"先取所有有限次幂 ωⁿ 的上确界，再在末尾加一个点。它是后继序数。。","details":[["康托范式","ω^ω+1"],["BOCN","ψ(ω)+ψ(0)"],["BMS","(0)(1)(2)(0)"]]},
+{"id":"card:ω^ω·2","symbol":"ω^ω·2","tier":"white","def":"ω^ω+ω^ω，是所有 ω^ω+β（β\u003cω^ω）的上确界。","details":[["康托范式","ω^ω·2"],["BOCN","ψ(ω)·2"],["BMS","(0)(1)(2)(0)(1)(2)"]]},
+{"id":"card:ω^(ω+1)","symbol":"ω^(ω+1)","tier":"white","def":"ω^(ω+1)=ω^ω·ω，由 ω 段 ω^ω 依次拼接而成。","details":[["康托范式","ω^(ω+1)"],["BOCN","ψ(ω+1)"],["BMS","(0)(1)(2)(1)"]]},
+{"id":"card:ω^(ω·2)","symbol":"ω^(ω·2)","tier":"white","def":"ω^(ω·2)=ω^ω·ω^ω，由 ω^ω 段 ω^ω 依次拼接而成。","details":[["康托范式","ω^(ω·2)"],["BOCN","ψ(ω·2)"],["BMS","(0)(1)(2)(1)(2)"]]},
+{"id":"card:ω^(ω²)","symbol":"ω^(ω²)","tier":"white","def":"所有 ω^(ω·n)（n\u003cω）的上确界。","details":[["康托范式","ω^(ω²)"],["BOCN","ψ(ψ(2))"],["BMS","(0)(1)(2)(2)"]]},
+{"id":"card:ω^(ω^ω)","symbol":"ω^(ω^ω)","tier":"white","def":"三个 ω 组成的右结合指数塔，是 ε₀ 的标准逼近序列中的一项。","details":[["别称","ELAO（Extended Linear Array Ordinal）"],["康托范式","ω^(ω^ω)"],["BOCN","ψ(ψ(ω))"],["BMS","(0)(1)(2)(3)"]]},
+{"id":"epsilon-zero","symbol":"ε₀","tier":"gold","def":"α↦ω^α 的第一个不动点，也是有限高度的 ω 指数塔的上确界。","details":[["别称","SCO（Small Cantor Ordinal）"],["Veblen","φ(1,0)"],["BOCN","ψ(Ω) = ψ(ψ₁(0))"],["BMS","(0)(1,1)"],["极限在此的记号","有限嵌套康托项，PrSS、-1-Y"],["证明论序数","PA、ACA₀"]]},
+{"id":"card:ε₀+1","symbol":"ε₀+1","tier":"white","def":"ε₀ 的后继，最大元素为 ε₀。","details":[["Veblen","φ(1,0)+1"],["BOCN","ψ(Ω)+ψ(0)"],["BMS","(0)(1,1)(0)"]]},
+{"id":"card:ε₀·ω","symbol":"ε₀·ω","tier":"white","def":"ε₀·ω=ω^(ε₀+1)，是严格大于 ε₀ 的最小 ω 幂。","details":[["Veblen","ω^(φ(1,0)+1)"],["BOCN","ψ(Ω+1)"],["BMS","(0)(1,1)(1)"]]},
+{"id":"epsilon-one","symbol":"ε₁","tier":"white","def":"第二个 ε 数。从 ε₀+1 起迭代 α↦ω^α，所得序列的上确界为 ε₁。","details":[["Veblen","φ(1,1)"],["BOCN","ψ(Ω·2)"],["BMS","(0)(1,1)(1,1)"]]},
+{"id":"card:ε₂","symbol":"ε₂","tier":"white","def":"第三个 ε 数，是 ε₁ 之后第一个满足 ω^α=α 的序数。","details":[["Veblen","φ(1,2)"],["BOCN","ψ(Ω·3)"],["BMS","(0)(1,1)(1,1)(1,1)"]]},
+{"id":"card:ε_ω","symbol":"ε_ω","tier":"blue","def":"所有有限下标 ε 数的上确界，也是第一个下标为超限序数的 ε 数。","details":[["Veblen","φ(1,ω)"],["BOCN","ψ(Ω·ω)"],["BMS","(0)(1,1)(2)"]]},
+{"id":"card:ε_(ε₀)","symbol":"ε_(ε₀)","tier":"white","def":"下标为 ε₀ 的 ε 数，介于 ε_ω 与 ζ₀ 之间。","details":[["Veblen","φ(1,φ(1,0))"],["BOCN","ψ(Ω·ψ(Ω))"],["BMS","(0)(1,1)(2)(3,1)"]]},
+{"id":"card:ζ₀","symbol":"ζ₀","tier":"blue","def":"α↦ε_α 的第一个不动点。","details":[["别称","CO\tCantor Ordinal"],["Veblen","φ(2,0)"],["BOCN","ψ(Ω²)"],["BMS","(0)(1,1)(2,1)"]]},
+{"id":"card:ε_{ζ₀+1}","symbol":"ε_{ζ₀+1}","tier":"white","def":"zeta0之后的α↦ε_α 的第一个不动点","details":[["Veblen","φ(1,φ(2,0)+1)"],["BOCN","ψ(Ω²+Ω)"],["BMS","(0)(1,1)(2,1)(1,1)"]]},
+{"id":"card:ζ₁","symbol":"ζ₁","tier":"white","def":"α↦ε_α 的第二个不动点。","details":[["Veblen","φ(2,1)"],["BOCN","ψ(Ω²·2)"],["BMS","(0)(1,1)(2,1)(1,1)(2,1)"]]},
+{"id":"card:eta_0","symbol":"η₀","tier":"white","def":"zeta 的第一个不动点，也是 a→ω^a、ε_a、zeta_a 的第一个共同不动点。","details":[["Veblen","φ(3，0)"],["BOCN","ψ(Ω³)"],["BMS","(0)(1,1)(2,1)(2,1)"]]},
+{"id":"card:φ(ω，0)","symbol":"φ(ω,0)","tier":"blue","def":"所有有限下标 Veblen 函数 φₙ 的第一个共同不动点。","details":[["别称","HCO\tHyper Cantor Ordinal"],["Veblen","φ(ω,0)"],["BOCN","ψ(Ω^ω)"],["BMS","(0)(1,1)(2,1)(3)"]]},
+{"id":"card:φ(ω,ω)","symbol":"φ(ω,ω)","tier":"white","def":"φ(ω,n)（n\u003cω）的上确界。","details":[["Veblen","φ(ω,ω)"],["BOCN","ψ(Ω^ω·ω)"],["BMS","(0)(1,1)(2,1)(3)(2)"]]},
+{"id":"card:φ(ω+1,0)","symbol":"φ(ω+1,0)","tier":"white","def":"α↦φ(ω,α) 的第一个不动点。","details":[["Veblen","φ(ω+1,0)"],["BOCN","ψ(Ω^(ω+1))"],["BMS","(0)(1,1)(2,1)(3)(2,1)"]]},
+{"id":"card:φ(ω^ω,0)","symbol":"φ(ω^ω,0)","tier":"white","def":"所有下标小于 ω^ω 的 Veblen 函数的第一个共同不动点。","details":[["Veblen","φ(ω^ω,0)"],["BOCN","ψ(Ω^ψ(ω))"]]},
+{"id":"card:Γ₀","symbol":"Γ₀","tier":"blue","def":"费弗曼–舒特序数。它是满足 φ(α，0)=α 的最小序数，也是从 0 出发用二元 Veblen 函数和加法生成的序数的上确界。","details":[["别称","FSO"],["Veblen","φ(1,0,0)"],["BOCN","ψ(Ω^Ω)"],["BMS","(0)(1,1)(2,1)(3,1)"],["极限在此的记号","从 0 开始的二元 Veblen 项"],["证明论序数","ATR₀"]]},
+{"id":"card:φ(Gamma0,1）","symbol":"φ(Γ₀,1)","tier":"white","def":"所有下标小于 Γ₀ 的 Veblen 函数的第二个共同不动点。","details":[["Veblen","φ(Gamma0,1)"],["BOCN","ψ(Ω^Ω+Ω^ψ(Ω^Ω))"],["BMS","(0)(1,1)(2,1)(3,1)(1,1)(2,1)(3)(4,1)(5,1)(6,1)"]]},
+{"id":"card:Γ₁","symbol":"Γ₁","tier":"white","def":"Γ₀ 之后第一个满足 φ(α，0)=α 的序数。","details":[["Veblen","φ(1,0,1)"],["BOCN","ψ(Ω^Ω·2)"],["BMS","(0)(1,1)(2,1)(3,1)(1,1)(2,1)(3,1)"]]},
+{"id":"card:Γ_ω","symbol":"Γ_ω","tier":"white","def":"所有有限下标的 Γₙ 的上确界。","details":[["Veblen","φ(1,0,ω)"],["BOCN","ψ(Ω^Ω·ω)"],["BMS","(0)(1,1)(2,1)(3,1)(2)"]]},
+{"id":"card:φ(1,1,0)","symbol":"φ(1,1,0)","tier":"white","def":"α↦Γ_α 的第一个不动点。","details":[["Veblen","φ(1,1,0)"],["BOCN","ψ(Ω^(Ω+1))"],["BMS","(0)(1,1)(2,1)(3,1)(2,1)"]]},
+{"id":"card:φ(1,0,0,0)","symbol":"φ(1,0,0,0)","tier":"blue","def":"三元 Veblen 记号从 0 出发所能生成的序数的上确界。","details":[["别称","Ackermann Ordinal（阿克曼序数）"],["Veblen","φ(1,0,0,0)"],["BOCN","ψ(Ω^(Ω²))"],["BMS","(0)(1,1)(2,1)(3,1)(3,1)"]]},
+{"id":"card:SVO（小 Veblen 序数）","symbol":"SVO","tier":"white","def":"任意有限元 Veblen 记号所表示序数的上确界。","details":[["别称","小 Veblen 序数"],["Veblen","φ(1@ω)（@ 记法）"],["BOCN","ψ(Ω^(Ω^ω))"],["BMS","(0)(1,1)(2,1)(3,1)(4)"],["极限在此的记号","有限元 Veblen 记号"]]},
+{"id":"card:φ(ω@ω)","symbol":"φ(ω@ω)","tier":"white","def":"φ(n@ω)（n\u003cω）的上确界。","details":[["Veblen","φ(ω@ω)"],["BOCN","ψ(Ω^(Ω^ω·ω))"],["BMS","(0)(1,1)(2,1)(3,1)(4)(3)"]]},
+{"id":"card:φ(1@(ω+1))","symbol":"φ(1@(ω+1))","tier":"white","def":"@ 位置为 ω+1、系数为 1 的首项。","details":[["Veblen","φ(1@(ω+1))"],["BOCN","ψ(Ω^(Ω^(ω+1)))"],["BMS","(0)(1,1)(2,1)(3,1)(4)(3,1)"]]},
+{"id":"card:φ(1@ε₀)","symbol":"φ(1@ε₀)","tier":"white","def":"φ(1@α)（0\u003cα\u003cε₀）的上确界。","details":[["Veblen","φ(1@ε₀)"],["BOCN","ψ(Ω^(Ω^ψ(Ω)))"],["BMS","(0)(1,1)(2,1)(3,1)(4)(5,1)"]]},
+{"id":"card:LVO（大 Veblen 序数）","symbol":"LVO","tier":"white","def":"序数元 Veblen 记号的边界。在所用的 @ 记法中，它是 x↦φ(1@x) 的第一个正不动点。","details":[["别称","大 Veblen 序数"],["Veblen","min{α>0 : φ(1@α)=α}（边界描述）"],["BOCN","ψ(Ω^(Ω^Ω))"],["BMS","(0)(1,1)(2,1)(3,1)(4,1)"],["极限在此的记号","序数元 Veblen 记号"]]},
+{"id":"card:BHO（巴赫曼–霍华德序数）","symbol":"BHO","tier":"blue","def":"以 Ω₂ 为折叠输入得到的可数序数。","details":[["别称","巴赫曼–霍华德序数"],["BOCN","ψ(Ω₂)"],["BMS","(0)(1,1)(2,2)"],["证明论序数","KP（含无穷公理的常用版本）、ID₁"]]},
+{"id":"card:ψ(Ω₂·Ω)","symbol":"ψ(Ω₂·Ω)","tier":"white","def":"折叠输入为 Ω₂·Ω，所得序数介于 BHO 与 ψ(Ω₃) 之间。","details":[["BOCN","ψ(Ω₂·Ω)"],["BMS","(0)(1,1)(2,2)(3,1)"]]},
+{"id":"card:ψ(Ω₃)","symbol":"ψ(Ω₃)","tier":"white","def":"以 Ω₃ 为折叠输入所得的可数序数，介于 BHO 与 BO 之间。","details":[["BOCN","ψ(Ω₃)"],["BMS","(0)(1,1)(2,2)(3,3)"]]},
+{"id":"card:BO（布赫霍尔茨序数）","symbol":"BO","tier":"gold","def":"ψ(Ω₂)、ψ(Ω₃)、……的上确界，也是双行 BMS 的极限。","details":[["别称","布赫霍尔茨序数"],["BOCN","ψ(Ω_ω)"],["BMS","(0)(1,1,1)"],["极限在此的记号","双行 BMS、PSS Hydra、HPrSS"],["证明论序数","Π¹₁-CA₀、ID_\u003cω"]]},
+{"id":"card:ψ(Ω_ω·Ω)","symbol":"ψ(Ω_ω·Ω)","tier":"white","def":"以 Ω_ω·Ω 为输入的折叠序数。","details":[["BOCN","ψ(Ω_ω·Ω)"],["BMS","(0)(1,1,1)(2,1)"]]},
+{"id":"card:ψ(Ω_ω·Ω+Ω_ω)","symbol":"ψ(Ω_ω·Ω+Ω_ω)","tier":"white","def":"以 Ω_ω·(Ω+1) 为输入的折叠序数。","details":[["BOCN","ψ(Ω_ω·Ω+Ω_ω)"],["BMS","(0)(1,1,1)(2,1)(1,1)(2,2,1)(3,1)(2,2,1)"]]},
+{"id":"card:ψ((Ω_ω)²)","symbol":"ψ((Ω_ω)²)","tier":"white","def":"以 Ω_ω 的平方为输入的折叠序数。","details":[["BOCN","ψ((Ω_ω)²)"],["BMS","(0)(1,1,1)(2,1)(1,1,1)"]]},
+{"id":"card:ψ(Ω_(ω+1))","symbol":"ψ(Ω_(ω+1))","tier":"blue","def":"以 Ω_(ω+1) 为输入的折叠序数。","details":[["别称","TFBO"],["BOCN","ψ(Ω_(ω+1))"],["BMS","(0)(1,1,1)(2,1)(3,2)"]]},
+{"id":"card:ψ(Ω_(ω·2))","symbol":"ψ(Ω_(ω·2))","tier":"white","def":"Ω 的下标为 ω·2 的折叠序数。","details":[["BOCN","ψ(Ω_(ω·2))"],["BMS","(0)(1,1,1)(2,1)(3,2,1)"]]},
+{"id":"card:ψ(Ω_(ω²))","symbol":"ψ(Ω_(ω²))","tier":"blue","def":"Ω 的下标为 ω² 的折叠序数。","details":[["BOCN","ψ(Ω_(ω²))"],["BMS","(0)(1,1,1)(2,1,1)"]]},
+{"id":"card:BiO","symbol":"BiO","tier":"blue","def":"折叠 Ω_Ω 得到的可数序数，介于 BO 与 EBO 之间。","details":[["BOCN（扩展）","ψ(Ω_Ω)"],["BMS","(0)(1,1,1)(2,1,1)(3,1)"]]},
+{"id":"card:ψ(Ω_(Ω_ω))","symbol":"ψ(Ω_(Ω_ω))","tier":"white","def":"以 Ω_ω 作 Ω 的下标所得的折叠序数，位于 BiO 与 EBO 之间。","details":[["BOCN（扩展）","ψ(Ω_(Ω_ω))"],["BMS","(0)(1,1,1)(2,1,1)(3,1)(1,1,1)"]]},
+{"id":"card:EBO（扩展布赫霍尔茨序数）","symbol":"EBO","tier":"blue","def":"折叠 I 得到的可数序数。此处 I 是 Ω、Ω_Ω、Ω_(Ω_Ω)、……的上确界。","details":[["别称","扩展布赫霍尔茨序数"],["BOCN（扩展）","ψ(I)"],["BMS","(0)(1,1,1)(2,1,1)(3,1)(2)"],["极限在此的记号","Wiki 的扩展 BOCF 对应片段"],["证明论序数","Π¹₁-TR₀"]]},
+{"id":"card:ψ(I+ψ_I(I+1))","symbol":"ψ(I+ψ_I(I+1))","tier":"white","def":"EBO 与 JO 之间的折叠序数。","details":[["BOCN（扩展）","ψ(I+ψ_I(I+1))"],["BMS","(0)(1,1,1)(2,1,1)(3,1)(2,1)(3,2)"]]},
+{"id":"card:JO（耶格序数）","symbol":"JO","tier":"white","def":"与迭代可容许性相关的证明论序数，对应折叠项 ψ(Ω_(I+1))。","details":[["别称","耶格序数"],["BOCN（扩展）","ψ(Ω_(I+1))"],["BMS","(0)(1,1,1)(2,1,1)(3,1)(4,2)"],["证明论序数","KPi、T₀、Δ¹₂-CA+BI"]]},
+{"id":"card:SIO（Small Inaccessible Ordinal）","symbol":"SIO","tier":"blue","def":"折叠 I_ω 得到的序数，对应有限不可达层级的极限。","details":[["别称","Small Inaccessible Ordinal"],["BOCN（扩展）","ψ(I_ω)"],["BMS","(0)(1,1,1)(2,1,1)(3,1,1)"]]},
+{"id":"card:MBO（Multiple Buchholz Ordinal）","symbol":"MBO","tier":"white","def":"以 I(ω,0) 为输入的折叠序数。","details":[["别称","Multiple Buchholz Ordinal"],["BOCN（扩展）","ψ(I(ω,0))"],["BMS","(0)(1,1,1)(2,1,1)(3,1,1)(3)"]]},
+{"id":"card:TBO（Transfinity Buchholz Ordinal）","symbol":"TBO","tier":"white","def":"以 I(1,0,0) 为输入的折叠序数。","details":[["别称","Transfinity Buchholz Ordinal"],["BOCN（扩展）","ψ(I(1,0,0))"],["BMS","(0)(1,1,1)(2,1,1)(3,1,1)(3,1)(2)"]]},
+{"id":"card:SMO（小 Mahlo 序数）","symbol":"SMO","tier":"blue","def":"Mahlo 型折叠层级中的可数序数，对应折叠项 ψ(M_ω)。","details":[["别称","小 Mahlo 序数"],["BOCN（扩展）","ψ(M_ω)"],["BMS","(0)(1,1,1)(2,1,1)(3,1,1)(3,1,1)"]]},
+{"id":"card:SRO（小 Rathjen 序数）","symbol":"SRO","tier":"white","def":"与递归 Mahlo 性相关的证明论序数，对应折叠项 ψ(Ω_(M+1))。","details":[["别称","小 Rathjen 序数"],["BOCN（扩展）","ψ(Ω_(M+1))"],["BMS","(0)(1,1,1)(2,1,1)(3,1,1)(3,1)(4,2)"],["证明论序数","KPM"]]},
+{"id":"card:SNO（Small Nonconvertible Ordinal）","symbol":"SNO","tier":"white","def":"以 N_ω 为输入的折叠序数，位于 SRO 与 RO 之间。","details":[["别称","Small Nonconvertible Ordinal"],["BOCN（扩展）","ψ(N_ω)"],["BMS","(0)(1,1,1)(2,1,1)(3,1,1)(3,1,1)(3,1,1)"]]},
+{"id":"card:RO（Rathjen’s Ordinal）","symbol":"RO","tier":"white","def":"以 Ω_(K+1) 为输入的折叠序数，介于 SNO 与 SKO 之间。","details":[["别称","Rathjen’s Ordinal"],["BOCN（扩展）","ψ(Ω_(K+1))"],["BMS","(0)(1,1,1)(2,1,1)(3,1,1)(4,1)(5,2)"]]},
+{"id":"card:SKO（Small Weakly-Compact Ordinal）","symbol":"SKO","tier":"white","def":"以 K_ω 为输入的折叠序数，位于 RO 与 SSO 之间。","details":[["别称","Small Weakly-Compact Ordinal"],["BOCN（扩展）","ψ(K_ω)"],["BMS","(0)(1,1,1)(2,1,1)(3,1,1)(4,1,1)"]]},
+{"id":"card:SSO","symbol":"SSO","tier":"blue","def":"三行 BMS 分析中的分段界标，位于 pLRO 之前。","details":[["BMS","(0)(1,1,1)(2,2)"]]},
+{"id":"card:SDO（Small Dropping Ordinal）","symbol":"SDO","tier":"white","def":"原版 UNOCF、N-dropping 与 N-shifting 的极限。","details":[["别称","Small Dropping Ordinal"],["BMS","(0)(1,1,1)(2,2,1)(3)"],["极限在此的记号","原版 UNOCF、N-dropping、N-shifting"]]},
+{"id":"card:LDO（Large Dropping Ordinal）","symbol":"LDO","tier":"blue","def":"扩展 UNOCF 的极限。","details":[["别称","Large Dropping Ordinal"],["BMS","(0)(1,1,1)(2,2,1)(3,2)"],["极限在此的记号","扩展 UNOCF"]]},
+{"id":"card:DSO（Doubly Stability Ordinal）","symbol":"DSO","tier":"white","def":"第一个涉及二段稳定链的序数。","details":[["别称","Doubly Stability Ordinal"],["BMS","(0)(1,1,1)(2,2,1)(3,3)"]]},
+{"id":"card:pLRO","symbol":"pLRO","tier":"blue","def":"三行 BMS 分析中的序数，位于 SSO 与三行系统的极限 TSSO 之间。","details":[["BMS","(0)(1,1,1)(2,2,2)"]]},
+{"id":"card:DNAO","symbol":"DNAO","tier":"joke","def":"建议双螺旋阅读。看到最后一列时，你的 DNA 可能已经复制完了。","details":[["别称","Deoxyribo Nucleic Acid Ordinal / Disgusting Nonsense Annoyance Ordinal"],["BMS","(0)(1,1,1)(2,2,2)(3,3,3)(3,3,0)(4,4,1)(5,5,2)(6,6,2)(7,7,0)(8,8,1)(9,9,2)(10,9,2)(11,9,0)(12,10,1)(13,11,2)(13,11,2)(13,11,1)(14,12,2)(14,11,1)(15,12,2)(15,11,1)(16,12,0)(17,13,1)(18,14,2)(18,14,2)(18,14,1)(19,15,2)(19,14,1)(20,15,2)(20,14,1)(21,15,0)(22,16,1)(23,17,2)(23,17,2)(23,17,1)(24,18,2)(24,17,1)(25,18,2)(25,17,0)(26,18,1)(27,19,2)(27,19,2)(27,19,1)(28,20,2)(28,19,1)(29,20,2)(29,19,0)(30,20,1)(31,21,2)(31,21,2)(31,21,1)(32,22,2)(32,21,1)(33,22,2)(33,21,0)(34,22,1)(35,23,2)(35,23,2)(35,23,1)(36,24,2)(36,23,1)(37,24,2)(37,23,0)(38,24,1)(39,25,2)(40,25,2)(40,25,1)(41,26,2)(41,22,1)(42,23,2)(42,23,2)(42,23,1)(43,24,2)(43,23,1)(44,24,2)(44,23,0)(45,24,1)(46,25,2)(47,25,2)(47,25,1)(48,26,1)(49,27,0)(50,28,1)(51,29,2)(52,29,2)(52,29,1)(53,30,0)(54,31,1)(55,32,2)(56,32,2)(56,32,0)(57,33,1)(58,34,2)(59,34,2)(59,34,0)(60,35,1)(61,36,2)(62,36,2)(62,36,0)(63,37,1)(64,38,2)(65,38,2)(65,38,0)(66,39,1)(67,40,2)(68,40,2)(68,40,0)(69,41,1)(70,42,2)(71,42,2)(71,42,0)(72,43,1)(73,44,0)(74,45,1)(75,44,0)(76,45,1)(77,46,0)(78,47,0)(79,44,0)(80,45,1)(81,46,0)(82,47,0)(83,44,0)(84,45,1)(85,46,0)(86,47,0)(87,44,0)(88,45,1)(89,46,0)(90,47,0)(91,44,0)(92,45,1)(93,46,0)(94,47,0)(95,44,0)(96,45,1)(96,45,1)(96,45,1)(96,45,0)(97,46,0)(98,47,0)(99,48,0)(100,47,0)(101,48,0)(102,47,0)(103,48,0)(104,47,0)(105,48,0)(106,47,0)(107,48,0)(108,45,0)(109,46,0)(110,47,0)(111,47,0)(111,47,0)(111,47,0)(111,47,0)(111,47,0)(111,47,0)(111,46,0)(112,47,0)(113,47,0)(113,47,0)(113,47,0)(113,47,0)(113,47,0)(113,47,0)(113,46,0)(114,47,0)(115,46,0)(116,47,0)(117,46,0)(118,47,0)(119,46,0)(120,45,0)(121,46,0)(122,47,0)(123,47,0)(123,47,0)(123,47,0)(123,47,0)(123,47,0)(123,47,0)(123,46,0)(124,47,0)(125,47,0)(125,47,0)(125,47,0)(125,47,0)(125,47,0)(125,47,0)(125,46,0)(126,47,0)(127,46,0)(128,47,0)(129,46,0)(130,47,0)(131,46,0)(132,45,0)(133,46,0)(134,47,0)(135,47,0)(135,47,0)(135,47,0)(135,47,0)(135,47,0)(135,47,0)(135,46,0)(136,47,0)(137,47,0)(137,47,0)(137,47,0)(137,47,0)(137,47,0)(137,47,0)(137,46,0)(138,47,0)(139,46,0)(140,47,0)(141,46,0)(142,47,0)(143,46,0)(144,45,0)(145,46,0)(146,47,0)(147,47,0)(147,47,0)(147,47,0)(147,47,0)(147,47,0)(147,47,0)(147,46,0)(147,46,0)(147,46,0)(147,46,0)(147,46,0)(147,45,0)(148,46,0)(148,45,0)(149,46,0)(149,45,0)(150,46,0)(150,45,0)(151,45,0)(151,45,0)(150,45,0)(151,45,0)(150,45,0)(151,45,0)(148,45,0)(149,46,0)(149,45,0)(150,46,0)(150,45,0)(151,45,0)(151,45,0)(150,45,0)(151,45,0)(150,45,0)(151,45,0)(148,45,0)(149,46,0)(149,45,0)(150,46,0)(150,45,0)(151,45,0)(151,45,0)(150,45,0)(151,45,0)(150,45,0)(151,45,0)(148,45,0)(149,45,0)(149,45,0)(148,45,0)(149,45,0)(149,45,0)(148,45,0)(149,45,0)(147,45,0)(148,46,0)(148,45,0)(149,46,0)(149,45,0)(150,46,0)(150,45,0)(151,45,0)(151,45,0)(150,45,0)(151,45,0)(148,45,0)(149,46,0)(149,45,0)(150,45,0)(150,45,0)(149,45,0)(150,45,0)(149,45,0)(150,45,0)(149,45,0)(149,45,0)(149,45,0)(146,47,0)(147,47,0)(147,47,0)(147,47,0)(147,47,0)(147,47,0)(147,47,0)(147,46,0)(147,46,0)(147,46,0)(147,46,0)(147,45,0)(148,46,0)(149,47,0)(150,47,0)(150,47,0)(150,47,0)(150,47,0)(150,47,0)(150,47,0)(150,46,0)(150,46,0)(150,46,0)(150,46,0)(150,46,0)(150,45,0)(151,46,0)(151,45,0)(152,46,0)(152,45,0)(153,46,0)(153,45,0)(154,45,0)(154,45,0)(153,45,0)(154,45,0)(153,45,0)(154,45,0)(151,45,0)(152,46,0)(152,45,0)(153,46,0)(153,45,0)(154,45,0)(154,45,0)(153,45,0)(154,45,0)(153,45,0)(154,45,0)(151,45,0)(152,46,0)(152,45,0)(153,46,0)(153,45,0)(154,45,0)(154,45,0)(153,45,0)(154,45,0)(153,45,0)(154,45,0)(151,45,0)(152,45,0)(152,45,0)(151,45,0)(152,45,0)(152,45,0)(151,45,0)(152,45,0)(150,45,0)(151,46,0)(151,45,0)(152,46,0)(152,45,0)(153,46,0)(153,45,0)(154,45,0)(154,45,0)(153,45,0)(154,45,0)(151,45,0)(152,46,0)(152,45,0)(153,45,0)(153,45,0)(152,45,0)(153,45,0)(152,45,0)(153,45,0)(152,45,0)(152,45,0)(152,45,0)(149,47,0)(150,47,0)(150,47,0)(150,47,0)(150,47,0)(150,47,0)(150,47,0)(150,46,0)(150,46,0)(150,46,0)(150,46,0)(150,45,0)(151,46,0)(152,47,0)(152,47,0)(152,47,0)(151,45,0)(152,46,0)(153,47,0)(150,45,0)(151,46,0)(152,47,0)(152,47,0)(152,47,0)(151,45,0)(152,46,0)(153,47,0)(150,45,0)(151,46,0)(152,47,0)(150,45,0)(151,46,0)(152,47,0)(150,45,0)(151,45,0)(152,45,0)(152,45,0)(151,45,0)(152,45,0)(152,45,0)(150,45,0)(149,45,0)"],["来源","https://wiki.googology.top/index.php/序数表#DNAO"]]},
+{"id":"card:TSSO（三行序列系统序数）","symbol":"TSSO","tier":"blue","def":"至多三行的 BMS 表达式所表示序数的上确界，可用四行 BMS 表示。","details":[["别称","三行序列系统序数"],["BMS","(0)(1,1,1,1)"],["极限在此的记号","三行 BMS"]]},
+{"id":"card:LSPO","symbol":"LSPO","tier":"white","def":"四行 BMS 中的 (1,0)-投影序数，位于 TSSO 与 BOBO 之间。","details":[["BMS","(0)(1,1,1,1)(2,1,1,1)(3,1)(2)"]]},
+{"id":"card:BOBO","symbol":"BOBO","tier":"white","def":"四行 BMS 的对角序数，位于 LSPO 与 QSSO 之间。","details":[["BMS","(0)(1,1,1,1)(2,2,2,2)"]]},
+{"id":"card:QSSO（四行序列系统序数）","symbol":"QSSO","tier":"white","def":"至多四行的 BMS 表达式所表示序数的上确界，可用五行 BMS 表示。","details":[["别称","四行序列系统序数"],["BMS","(0)(1,1,1,1,1)"],["极限在此的记号","四行 BMS"]]},
+{"id":"card:QSSO+1","symbol":"QSSO+1","tier":"joke","def":"都在大群拉💩是吧？全都跑不了","details":[["BMS","(0)(1,1,1,1,1)(0)"]]},
+{"id":"card:QiSSO（五行序列系统序数）","symbol":"QiSSO","tier":"white","def":"五行 BMS 的极限，可用六行 BMS 表示。","details":[["别称","五行序列系统序数"],["BMS","(0)(1,1,1,1,1,1)"],["极限在此的记号","五行 BMS"]]},
+{"id":"card:SHO（小 Hydra 序数；BMS 极限）","symbol":"SHO","tier":"gold","def":"BMS 的极限，在 ω-Y 中记作 1,3。2026 年 12 月 4 日，Goucher 公开了把这一极限与全二阶算术 Z₂ 的证明论序数等同的 Lean 工作。Googology Wiki 将这一对应记作 SHO = PTO(Z₂)，又称 βO。","details":[["别称","小 Hydra 序数；BMS 极限"],["ω-Y","1,3"],["极限在此的记号","BMS、0-Y"],["证明论序数","Z₂"],["来源","https://wiki.googology.top/index.php/SHO；https://github.com/apgoucher/z2_eq_bm4"]]},
+{"id":"card:ΩSSO","symbol":"ΩSSO","tier":"blue","def":"ω-Y 中的序数，对应序列 1,3,4,2,5,8,10。","details":[["ω-Y","1,3,4,2,5,8,10"]]},
+{"id":"card:GHO","symbol":"GHO","tier":"blue","def":"ω-Y 中 1,3,4,3 所表示的 Hydra 序数。","details":[["ω-Y","1,3,4,3"]]},
+{"id":"card:ω-Y(1,3,8)","symbol":"ω-Y(1,3,8)","tier":"white","def":"ω-Y 的三项记号，介于 GHO 与 ω-Y(1,3,9) 之间。","details":[["ω-Y","1,3,8"]]},
+{"id":"card:ω-Y(1,3,9)","symbol":"ω-Y(1,3,9)","tier":"white","def":"介于 ω-Y(1,3,8) 与 ω-Y(1,3,10) 之间。","details":[["ω-Y","1,3,9"]]},
+{"id":"card:ω-Y(1,3,10)","symbol":"ω-Y(1,3,10)","tier":"blue","def":"在原版 Y 序列中对应 Y(1,4)。","details":[["ω-Y","1,3,10"],["Y","1,4"]]},
+{"id":"card:SYO（Small Y Sequence Ordinal）","symbol":"SYO","tier":"blue","def":"原版 Y 序列的极限，在 ω-Y 中记作 1,4。","details":[["别称","Small Y Sequence Ordinal"],["ω-Y","1,4"],["极限在此的记号","原版 Y 序列"]]},
+{"id":"card:ω-Y(1,5)","symbol":"ω-Y(1,5)","tier":"white","def":"位于 SYO 与 MHO 之间的 ω-Y 序数。","details":[["ω-Y","1,5"]]},
+{"id":"card:MHO（中 Hydra 序数；ω-Y 极限）","symbol":"MHO","tier":"blue","def":"整个 ω-Y 的极限，记为 1,ω（极限简写）。","details":[["别称","中 Hydra 序数；ω-Y 极限"],["ω-Y","1,ω"],["极限在此的记号","ω-Y、DBMS"]]},
+{"id":"card:lim(BTBMS)","symbol":"lim(BTBMS)","tier":"blue","def":"Bubby3 超限 Bashicu 矩阵系统的极限。","details":[["极限在此的记号","BTBMS"]]},
+{"id":"card:PTO(Z_ω)","symbol":"PTO(Z_ω)","tier":"gold","def":"Z_ω 的证明论序数。","details":[["证明论序数","Z_ω"]]},
+{"id":"card:PTO(ZFC)","symbol":"PTO(ZFC)","tier":"blue","def":"ZFC 能证明为良序的原始递归关系的序型上确界。","details":[["证明论序数","ZFC"]]},
+{"id":"card:ω₁^CK（丘奇–克莱尼序数）","symbol":"ω₁^CK","tier":"gold","def":"最小的非递归序数，也是全部递归序数的上确界。它仍然可数。","details":[["别称","丘奇–克莱尼序数"]]},
+{"id":"card:ω₁^CK+1","symbol":"ω₁^CK+1","tier":"white","def":"丘奇–克莱尼序数的后继，是可数的非递归序数。","details":[]},
+{"id":"omega-uncountable","symbol":"ω₁","tier":"gold","def":"最小的不可数序数，由全体可数序数组成。在 ZFC 中，任意可数族可数序数的上确界仍小于 ω₁。","details":[]},
+{"id":"card:ω₁+1","symbol":"ω₁+1","tier":"white","def":"ω₁ 的后继，最大元素为 ω₁，基数为 ℵ₁。","details":[]},
+{"id":"card:ω₂","symbol":"ω₂","tier":"white","def":"基数为 ℵ₂ 的最小序数，也是 ω₁ 之后的第一个初始序数。","details":[]},
+{"id":"card:ω_ω","symbol":"ω_ω","tier":"blue","def":"所有有限下标初始序数 ωₙ 的上确界，共尾数为 ω。","details":[]},
+{"id":"card:Ord","symbol":"Ord","tier":"dream","def":"全体序数构成的真类。Ord 本身不是序数。","details":[]}
+];
+// END GENERATED CARDS
+// Render the notation shorthand using safe HTML and real script elements.
+function mathMarkup(source) {
+  const escape = text => text.replace(/[&<>]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));
+  function render(text) {
+    let out = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i+1];
+      if ((ch === '_' || ch === '^') && next) {
+        let end = i+2, atom = next;
+        if (next === '(' || next === '{') {
+          const close = next === '(' ? ')' : '}';
+          let depth = 1;
+          while (end < text.length && depth) {
+            if (text[end] === next) depth++;
+            if (text[end] === close) depth--;
+            end++;
+          }
+          if (!depth) atom = text.slice(i+2,end-1);
+          else end = i+2;
+        } else {
+          const term = text.slice(i+1).match(/^(?:[0-9]+|[A-Za-z]+|\p{L}[₀₁₂₃₄₅₆₇₈₉]*)/u);
+          if (term) { atom = term[0]; end = i+1+atom.length; }
+          if (text[end] === '_' && /\p{L}/u.test(atom) && ch === '_') {
+            const nested = text.slice(end+1).match(/^[\p{L}\p{N}]+/u);
+            if (nested) { atom += '_'+nested[0]; end += 1+nested[0].length; }
+          } else if (ch === '^' && text[end] === '(' && /^ψ$/u.test(atom)) {
+            let depth = 1; const start = end++;
+            while (end < text.length && depth) { if (text[end] === '(') depth++; if (text[end] === ')') depth--; end++; }
+            if (!depth) atom += text.slice(start,end); else end = start;
+          }
+        }
+        const tag = ch === '_' ? 'sub' : 'sup';
+        out += '<'+tag+'>'+render(atom)+'</'+tag+'>'; i = end-1;
+      } else out += escape(ch);
+    }
+    return out;
+  }
+  return render(source);
+}
+function setMath(node, symbol, compact = false) {
+  node.innerHTML = mathMarkup(symbol);
+  node.setAttribute('aria-label', symbol);
+  const span = Array.from(symbol.replace(/[_^{}]/g,'')).length;
+  if (node.style) node.style.setProperty('--fit', (compact ? 145 : 164) / Math.max(1,span) + 'cqw');
+}
+function cardTier(card) { return card.tier; }
+function cardNotation(card, target) {
+  $(target).replaceChildren(...card.details.map(([label,value]) => {
+    const row = document.createElement('div');
+    const key = document.createElement('dt'); key.textContent = label;
+    const text = document.createElement('dd');
+    if (/^(?:康托范式|BOCN|Veblen)/.test(label)) { text.className = 'math-inline'; text.innerHTML = mathMarkup(value); }
+    else text.textContent = value;
+    row.append(key); row.append(text); return row;
+  }));
+  $(target).hidden = card.details.length === 0;
+}
+const saveKey = 'ordinal-observatory:v1:' + location.pathname.replace(/(?:index\.html)?$/, '').replace(/\/$/, '');
+const pool = new Set(cards.map(card => card.id));
+const $ = id => document.getElementById(id);
+let busy = false;
+let lastRender = '';
+// Temporary manual QA: simulated draws never touch the real save.
+let testRun = null;
+let shortcut = '';
+const debugCode = '134258A';
+function currentDay() {
+  return localDay(testRun?.date);
+}
+function localDay(date = new Date()) {
+  return [date.getFullYear(), date.getMonth()+1, date.getDate()].map((part, i) => String(part).padStart(i ? 2 : 4,'0')).join('-');
+}
+function load() {
+  if (testRun) return testRun.draws;
+  const raw = localStorage.getItem(saveKey);
+  if (raw === null) return {};
+  const data = JSON.parse(raw);
+  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.entries(data).some(([day, id]) => !/^\d{4,}-\d\d-\d\d$/.test(day) || !pool.has(id))) throw new Error('invalid save');
+  return data;
+}
+function drawIndex() {
+  if (!globalThis.crypto?.getRandomValues) return Math.floor(Math.random() * cards.length);
+  const buf = new Uint32Array(1);
+  const max = 2 ** 32 - (2 ** 32 % cards.length);
+  do { crypto.getRandomValues(buf); } while (buf[0] >= max);
+  return buf[0] % cards.length;
+}
+const number = (n) => String(n).padStart(2,'0');
+function holdings(data) {
+  const owned = new Map();
+  for (const [day, id] of Object.entries(data)) {
+    const entry = owned.get(id) ?? {count:0, first:day};
+    entry.count++;
+    if (day < entry.first) entry.first = day;
+    owned.set(id, entry);
+  }
+  return owned;
+}
+function showCard(card) {
+  let entry;
+  try { entry = holdings(load()).get(card.id); } catch { render(); return; }
+  if (!entry && !testRun?.previewAll) { render(); return; }
+  $('detail-index').textContent = '序数 / ' + number(cards.indexOf(card)+1);
+  setMath($('detail-title'), card.symbol);
+  $('detail-meta').textContent = entry ? `首次获得 ${entry.first} · 已抽到 ${entry.count} 次` : '调试预览 · 尚未抽到';
+  $('detail').dataset.tier = cardTier(card);
+  $('detail-meta').textContent = `${tiers[cardTier(card)]} · ${$('detail-meta').textContent}`;
+  $('detail-definition').textContent = card.def;
+  cardNotation(card, 'detail-notation');
+  if (!$('detail').open) $('detail').showModal();
+}
+function render(animate = false, writeError = false) {
+  if (busy) return;
+  let data = {}, blocked = false;
+  try { data = load(); } catch { blocked = true; }
+  const day = currentDay();
+  const testing = Boolean(testRun);
+  const today = cards.find(card => card.id === data[day]);
+  const previewAll = Boolean(testRun?.previewAll);
+  const key = JSON.stringify([day,data,blocked,busy,writeError,testing,previewAll]);
+  if (key === lastRender && !animate) return;
+  lastRender = key;
+  const owned = holdings(data);
+  const badge = $('day-badge');
+  badge.textContent = `${day} · ${testing ? '模拟日期 · ' : ''}${blocked ? '存档不可用' : today ? '已观测' : '尚未观测'}`;
+  $('test-controls').hidden = !testing;
+  $('debug-preview-controls').hidden = !testing;
+  $('debug-preview').checked = previewAll;
+  badge.classList.toggle('done', Boolean(today));
+  badge.classList.toggle('error', blocked || writeError);
+  const button = $('draw');
+  button.disabled = blocked || Boolean(today) || busy;
+  button.textContent = today ? '今日已抽取' : busy ? '抽取中…' : '抽取今日卡片';
+  const status = $('status');
+  status.classList.toggle('error', blocked || writeError);
+  status.textContent = blocked ? '无法读取本地存档。请检查浏览器是否允许此站点保存数据。' : writeError ? '这次未能保存，请检查浏览器的存储设置后重试。' : today ? `今日抽到：${today.symbol}。明天本地午夜后可再抽。` : '今日剩余 1 次机会。刷新页面不会重置次数。';
+  if (testing) status.textContent = '调试模式：可以无限抽卡，不影响正式存档。';
+  $('draw-scene').hidden = Boolean(today);
+  $('result').hidden = !today;
+  $('result').classList.toggle('enter', Boolean(today) && animate);
+  $('today-detail').onclick = () => { if (today) showCard(today); };
+  if (today) {
+    $('result-date').textContent = testing ? `调试模式 · 第 ${Object.keys(data).length} 抽` : `${day} · 今日抽卡结果`;
+    $('result').dataset.tier = cardTier(today);
+    $('result-kind').classList.add('tier-label');
+    $('result-kind').textContent = tiers[cardTier(today)];
+    $('result-title').textContent = '恭喜你抽到了';
+    const symbol = document.createElement('span'); symbol.className = 'math math-symbol'; setMath(symbol, today.symbol);
+    $('result-title').append(symbol);
+    $('result-definition').textContent = today.def;
+    cardNotation(today, 'result-notation');
+  }
+  $('share-status').hidden = true;
+  $('share-text').hidden = true;
+  $('count').textContent = number(owned.size);
+  $('progress').value = owned.size;
+  const oldFocus = document.activeElement?.dataset.card;
+  const grid = $('cards');
+  grid.replaceChildren(...cards.map(card => {
+    const entry = owned.get(card.id);
+    const li = document.createElement('li');
+    const visible = Boolean(entry) || previewAll;
+    const tile = document.createElement(visible ? 'button' : 'div');
+    tile.className = 'tile ordinal-only';
+    const symbol = document.createElement('span');
+    symbol.className = visible ? 'tile-symbol' : 'tile-symbol unknown';
+    if (visible) setMath(symbol, card.symbol, true); else symbol.textContent = '◇';
+    if (!visible) symbol.setAttribute('aria-label','未收集');
+    tile.append(symbol);
+    if (visible) {
+      tile.type = 'button'; tile.dataset.card = card.id; tile.dataset.tier = cardTier(card);
+      tile.title = tiers[cardTier(card)];
+      tile.addEventListener('click', () => showCard(card));
+    }
+    li.append(tile); return li;
+  }));
+  if (oldFocus && pool.has(oldFocus)) Array.from(grid.querySelectorAll('button[data-card]')).find(tile => tile.dataset.card === oldFocus)?.focus({preventScroll:true});
+}
+function showView(transition = false) {
+  const collection = location.hash === '#collection';
+  $('draw-page').hidden = collection;
+  $('collection').hidden = !collection;
+  $('nav-home').setAttribute('aria-current', collection ? 'false' : 'page');
+  $('nav-collection').setAttribute('aria-current', collection ? 'page' : 'false');
+  document.title = `序数观测站 · ${collection ? '序数图鉴' : '每日抽卡'}`;
+  if (transition) {
+    const heading = collection ? 'collection-title' : $('result').hidden ? 'page-title' : 'result-title';
+    $(heading).focus({preventScroll:true});
+    window.scrollTo?.(0, 0);
+  }
+}
+window.addEventListener('hashchange', () => { closeDetail(); showView(true); });
+function buildShareText(card, testing, pageHref) {
+  const ranks = {dream:'🟥MYTHIC', gold:'🟨ANOMALY', blue:'🟦RARE', white:'⬜COMMON', joke:'🟫MEME'};
+  const blocks = [`【序数观测站${testing ? ' · 模拟抽卡' : ''}】\n${ranks[card.tier]} ${card.symbol}`];
+  const description = card.def.trim();
+  if (description) blocks.push(description.length > 65 ? (description.match(/^[^。！？\n]+[。！？]?/)?.[0] ?? description) : description);
+  const rows = card.details.filter(([label]) => /^(?:康托范式|Veblen|BOCN(?:（扩展）)?|BMS|ω-Y|Y)$/.test(label)).map(([label, value]) => {
+    if (value.length > 72) {
+      const parts = label === 'BMS' ? value.match(/\([^()]*\)/g) : label.startsWith('BOCN') && /^ψ\(0\)(?:\+ψ\(0\))*$/.test(value) ? value.split('+') : null;
+      if (parts?.length > 8) {
+        const separator = label === 'BMS' ? '' : '+';
+        value = parts.slice(0,4).join(separator) + separator + '…' + separator + parts.slice(-3).join(separator);
+      } else {
+        const chars = Array.from(value);
+        value = chars.slice(0,38).join('') + '…' + chars.slice(-24).join('');
+      }
+    }
+    return `${label}：${value}`;
+  });
+  if (rows.length) blocks.push(rows.join('\n'));
+  if (/^https?:\/\//i.test(pageHref ?? '')) blocks.push('游玩：' + pageHref.split(/[?#]/, 1)[0]);
+  return blocks.join('\n\n');
+}
+$('share').addEventListener('click', async () => {
+  const day = currentDay();
+  let card;
+  try { card = cards.find(item => item.id === load()[day]); } catch { return; }
+  if (!card) return;
+  const text = buildShareText(card, Boolean(testRun), location.href);
+  const status = $('share-status');
+  const field = $('share-text');
+  function showText() { field.value = text; field.hidden = false; field.focus(); field.select(); }
+  let copied = false;
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    showText();
+    try { copied = Boolean(document.execCommand?.('copy')); } catch { /* manual copy remains available */ }
+  }
+  field.hidden = copied;
+  if (copied) $('share').focus();
+  status.textContent = copied ? '分享文字已复制。' : '浏览器未允许自动复制，已选中分享文字，可手动复制。';
+  status.hidden = false;
+});
+function closeDetail() {
+  if ($('detail').open) $('detail').close();
+}
+window.addEventListener('keydown', event => {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing || event.target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+  if (event.key.length !== 1) return;
+  const key = event.key.toUpperCase();
+  shortcut = key === debugCode[shortcut.length] ? shortcut + key : key === debugCode[0] ? key : '';
+  if (shortcut !== debugCode) return;
+  shortcut = '';
+  if (busy) return;
+  event.preventDefault();
+  if (testRun) return;
+  testRun = {date:new Date(), draws:{}};
+  if (location.hash === '#collection') location.hash = '#draw-page';
+  closeDetail();
+  render();
+});
+$('debug-preview').addEventListener('change', () => {
+  if (!testRun) return;
+  testRun.previewAll = $('debug-preview').checked;
+  closeDetail();
+  render();
+});
+$('test-reset').addEventListener('click', () => {
+  if (!testRun || busy || !window.confirm('清空所有调试卡片？正式存档不会受影响。')) return;
+  testRun = {date:new Date(), draws:{}, previewAll:testRun.previewAll};
+  shortcut = '';
+  closeDetail();
+  render();
+});
+$('test-exit').addEventListener('click', () => {
+  if (!testRun || busy) return;
+  testRun = null;
+  shortcut = '';
+  closeDetail();
+  render();
+});
+function commitDraw() {
+  const data = load();
+  const day = currentDay();
+  if (data[day]) return false;
+  data[day] = cards[drawIndex()].id;
+  if (!testRun) localStorage.setItem(saveKey, JSON.stringify(data));
+  return true;
+}
+async function playReveal(card) {
+  if (!card || $('draw-page').hidden || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const scene = $('reveal');
+  scene.dataset.tier = cardTier(card);
+  $('reveal-tier').textContent = tiers[cardTier(card)];
+  setMath($('reveal-symbol'), card.symbol);
+  scene.hidden = false;
+  await new Promise(resolve => setTimeout(resolve, 1450));
+  scene.hidden = true;
+}
+function debugButtons(disabled) {
+  for (const id of ['debug-random','debug-fixed','debug-card','test-reset','test-exit']) $(id).disabled = disabled;
+}
+async function runDraw(fixed) {
+  if (busy || (fixed && !testRun)) return;
+  busy = true;
+  if (testRun) {
+    debugButtons(true);
+    closeDetail();
+    $('result').hidden = true;
+    $('draw-scene').hidden = false;
+    window.scrollTo?.(0,0);
+  }
+  $('draw').disabled = true;
+  $('draw').textContent = '抽取中…';
+  $('status').textContent = '正在揭晓这一张卡…';
+  let won = false, failed = false;
+  try {
+    if (testRun) {
+      if (testRun.draws[currentDay()]) testRun.date.setDate(testRun.date.getDate()+1);
+      const card = fixed ?? cards[drawIndex()];
+      testRun.draws[currentDay()] = card.id;
+      won = true;
+      await playReveal(card);
+    } else {
+      const day = currentDay();
+      won = navigator.locks?.request ? await navigator.locks.request(saveKey, commitDraw) : commitDraw();
+      if (won) await playReveal(cards.find(card => card.id === load()[day]));
+    }
+  } catch { failed = !won; }
+  finally { busy = false; debugButtons(false); lastRender = ''; render(won, failed); }
+  if (won && !$('draw-page').hidden && !$('result').hidden) $('result-title').focus();
+}
+$('draw').addEventListener('click', () => runDraw());
+$('debug-random').addEventListener('click', () => { if (testRun) return runDraw(); });
+$('debug-fixed').addEventListener('click', () => {
+  const card = cards.find(item => item.id === $('debug-card').value);
+  if (testRun && card) return runDraw(card);
+});
+$('debug-card').replaceChildren(...cards.map(card => {
+  const opt = document.createElement('option'); opt.value = card.id; opt.textContent = card.symbol; return opt;
+}));
+window.addEventListener('storage', event => { if (event.key === saveKey || event.key === null) render(); });
+window.addEventListener('pageshow', () => render());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+let clockDay = localDay();
+setInterval(() => {
+  const day = localDay();
+  if (day !== clockDay) { clockDay = day; render(); }
+}, 1000);
+$('pool-size').textContent = cards.length;
+$('pool-total').textContent = cards.length;
+$('progress').max = cards.length;
+showView();
+render();
+</script>
+</body>
+</html>
