@@ -410,7 +410,7 @@ function buildShareText(card, testing, pageHref) {
     return `${label}：${value}`;
   });
   if (rows.length) blocks.push(rows.join('\n'));
-  if (/^https?:\/\//i.test(pageHref ?? '')) blocks.push('游玩：' + pageHref.split(/[?#]/, 1)[0]);
+  if (/^https?:\/\//i.test(pageHref ?? '')) blocks.push(pageHref.split(/[?#]/, 1)[0]);
   return blocks.join('\n\n');
 }
 $('share').addEventListener('click', async () => {
